@@ -1,11 +1,36 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { GraduationCap, ArrowLeft, AlertTriangle, ExternalLink, Mail } from 'lucide-react';
 
-export const metadata = {
-  title: 'Disclaimer & Terms of Use | DCC CSE',
+const APP_URL = (process.env.NEXT_PUBLIC_APP_URL || 'https://dcc-cse-25.vercel.app').replace(/\/+$/, '');
+
+export const metadata: Metadata = {
+  title: 'Disclaimer & Terms of Use',
   description:
-    'Important institutional disclaimer, non-affiliation notice, and terms of use for the independent DCC CSE student academic dashboard.',
+    'Important institutional disclaimer, non-affiliation notice, privacy disclosures, and terms of use for the independent DCC CSE 25 student academic dashboard.',
+  alternates: {
+    canonical: '/disclaimer',
+  },
+  openGraph: {
+    title: 'Disclaimer & Terms of Use | DCC CSE 25',
+    description:
+      'Important institutional disclaimer, non-affiliation notice, and terms of use for the independent DCC CSE 25 student academic dashboard.',
+    url: `${APP_URL}/disclaimer`,
+    siteName: 'DCC CSE 25',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Disclaimer & Terms of Use | DCC CSE 25',
+    description:
+      'Important institutional disclaimer, non-affiliation notice, and terms of use for the independent DCC CSE 25 student academic dashboard.',
+    images: [`${APP_URL}/og-image.png`],
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function DisclaimerPage() {
@@ -141,6 +166,7 @@ export default function DisclaimerPage() {
           <div className="flex items-center gap-4">
             <Link href="/" className="hover:text-foreground">Home</Link>
             <Link href="/login" className="hover:text-foreground">Sign In</Link>
+            <Link href="/register" className="hover:text-foreground">Register</Link>
           </div>
         </div>
       </div>

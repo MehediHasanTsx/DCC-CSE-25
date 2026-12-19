@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://dcc-cse-25.vercel.app';
+  const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://dcc-cse-25.vercel.app').replace(/\/+$/, '');
   return {
     rules: {
       userAgent: '*',
@@ -13,6 +13,8 @@ export default function robots(): MetadataRoute.Robots {
         '/disclaimer',
         '/icon-192.png',
         '/icon-512.png',
+        '/apple-icon.png',
+        '/favicon-48x48.png',
         '/favicon.ico',
         '/og-image.png',
         '/manifest.json',

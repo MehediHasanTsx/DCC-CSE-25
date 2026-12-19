@@ -171,14 +171,16 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="flex min-h-[100dvh] flex-col justify-center items-center py-8 overflow-y-auto bg-background p-4">
+    <div className="flex min-h-dvh flex-col justify-center items-center py-8 overflow-y-auto bg-background p-4">
       <div className="w-full max-w-sm">
         {/* Header */}
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary">
-            <GraduationCap className="h-7 w-7 text-primary-foreground" />
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight">DCC CSE</h1>
+          <Link href="/" className="inline-block group">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary transition-transform group-hover:scale-105">
+              <GraduationCap className="h-7 w-7 text-primary-foreground" />
+            </div>
+            <h1 className="text-2xl font-bold tracking-tight">DCC CSE</h1>
+          </Link>
           <p className="mt-1 text-sm text-muted-foreground">
             Academic Dashboard &bull; Password Recovery
           </p>

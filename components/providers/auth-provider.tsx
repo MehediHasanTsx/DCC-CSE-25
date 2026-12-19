@@ -2,6 +2,18 @@
 
 import { createContext, useContext, useEffect, useState, useCallback, useRef, useSyncExternalStore } from 'react';
 import { authClient, type AuthUser } from '@/lib/auth/client';
+import { SESSION_HINT_COOKIE_NAME } from '@/lib/auth/constants';
+
+function hasSessionHintCookie(): boolean {
+  if (typeof document === 'undefined') return false;
+  try {
+    return document.cookie
+      .split(';')
+      .some((part) => part.trim().startsWith(`${SESSION_HINT_COOKIE_NAME}=`));
+  } catch {
+    return false;
+  }
+}
 
 let _guestListeners: Array<() => void> = [];
 function notifyGuest() {
@@ -103,7 +115,9 @@ export function useAuth() {
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [cachedUser, setCachedUser] = useState<AuthUser | null>(() => getStoredAuthUser());
   const [user, setUser] = useState<AuthUser | null>(() => getStoredAuthUser());
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState<boolean>(
+    () => !!getStoredAuthUser() || hasSessionHintCookie()
+  );
   const [isOffline, setIsOffline] = useState<boolean>(
     () => typeof navigator !== 'undefined' && !navigator.onLine
   );
@@ -142,6 +156,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // Fetch user from session — called on mount and after login/register
   const refreshUser = useCallback(async () => {
+    setIsLoading(true);
     try {
       const result = await authClient.getMe();
       if (mountedRef.current) {
@@ -180,13 +195,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setUser(null);
         }
       }
+    } finally {
+      if (mountedRef.current) {
+        setIsLoading(false);
+      }
     }
   }, [exitGuestMode]);
 
-  // Check session on mount
+  // Check session on mount — skip /api/auth/me for logged-out visitors and search crawlers
   useEffect(() => {
     mountedRef.current = true;
     const stored = getStoredAuthUser();
+    if (!stored && !hasSessionHintCookie()) {
+      return () => {
+        mountedRef.current = false;
+      };
+    }
 
     authClient
       .getMe()
