@@ -2,8 +2,8 @@ import { cookies } from 'next/headers';
 import { getServerDb } from '@/lib/db/server/db';
 import { sessions, users } from '@/lib/db/server/schema';
 import { eq, and, gt } from 'drizzle-orm';
+import { SESSION_COOKIE_NAME, SESSION_HINT_COOKIE_NAME } from './constants';
 
-const SESSION_COOKIE_NAME = 'dcc-cse-session';
 const SESSION_DURATION_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 
 /**
@@ -48,12 +48,20 @@ export async function createSession(
 
   // Set the session cookie
   const cookieStore = await cookies();
-  cookieStore.set(SESSION_COOKIE_NAME, token, {
-    httpOnly: true,
+  const cookieOptions = {
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    sameSite: 'lax' as const,
     path: '/',
     expires: expiresAt,
+  };
+  cookieStore.set(SESSION_COOKIE_NAME, token, {
+    ...cookieOptions,
+    httpOnly: true,
+  });
+  // Non-sensitive boolean hint so the client skips /api/auth/me for logged-out visitors/crawlers
+  cookieStore.set(SESSION_HINT_COOKIE_NAME, '1', {
+    ...cookieOptions,
+    httpOnly: false,
   });
 
   return token;
@@ -95,8 +103,9 @@ export async function validateSession(): Promise<{
     .limit(1);
 
   if (result.length === 0) {
-    // Invalid or expired session — clear the cookie
+    // Invalid or expired session — clear the cookies
     cookieStore.delete(SESSION_COOKIE_NAME);
+    cookieStore.delete(SESSION_HINT_COOKIE_NAME);
     return null;
   }
 
@@ -109,13 +118,20 @@ export async function validateSession(): Promise<{
     .set({ expiresAt: newExpiry, lastUsedAt: new Date() })
     .where(eq(sessions.id, row.sessionId));
 
-  // Refresh the cookie expiry too
-  cookieStore.set(SESSION_COOKIE_NAME, token, {
-    httpOnly: true,
+  // Refresh the cookies too
+  const cookieOptions = {
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    sameSite: 'lax' as const,
     path: '/',
     expires: newExpiry,
+  };
+  cookieStore.set(SESSION_COOKIE_NAME, token, {
+    ...cookieOptions,
+    httpOnly: true,
+  });
+  cookieStore.set(SESSION_HINT_COOKIE_NAME, '1', {
+    ...cookieOptions,
+    httpOnly: false,
   });
 
   return {
@@ -143,6 +159,7 @@ export async function deleteSession(): Promise<void> {
   }
 
   cookieStore.delete(SESSION_COOKIE_NAME);
+  cookieStore.delete(SESSION_HINT_COOKIE_NAME);
 }
 
 /**

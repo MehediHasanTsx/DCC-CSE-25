@@ -19,7 +19,7 @@ const geistMono = Geist_Mono({
 
 import { SwRegister } from "@/components/providers/sw-register";
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://dcc-cse-25.vercel.app";
+const APP_URL = (process.env.NEXT_PUBLIC_APP_URL || "https://dcc-cse-25.vercel.app").replace(/\/+$/, "");
 
 export const metadata: Metadata = {
   metadataBase: new URL(APP_URL),
@@ -50,9 +50,6 @@ export const metadata: Metadata = {
     "student academic dashboard",
   ],
   publisher: "DCC CSE 25",
-  alternates: {
-    canonical: "/",
-  },
   icons: {
     icon: [
       { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
@@ -154,11 +151,16 @@ const jsonLd = {
         "DCC CSE 25 Dashboard"
       ],
       "url": `${APP_URL}/`,
+      "image": `${APP_URL}/og-image.png`,
+      "screenshot": `${APP_URL}/og-image.png`,
       "applicationCategory": "EducationalApplication",
       "operatingSystem": "All",
       "description":
         "Manage your DCC CSE academic life in one place. Track attendance, calculate GPA and CGPA, view exam routines and results, manage fees, and organize your study plans.",
       "browserRequirements": "Requires JavaScript. Requires HTML5.",
+      "publisher": {
+        "@id": `${APP_URL}/#organization`
+      },
       "offers": {
         "@type": "Offer",
         "price": "0",
@@ -176,12 +178,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
     >
       <head>
-        <meta name="google-site-verification" content="EYwKFeyOENE8yzlVS7UB_G4r2sfsB1yCvptykocy6MQ" />
-        <link rel="icon" href="/favicon.ico" sizes="any" />
-        <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
-        <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
-        <link rel="apple-touch-icon" sizes="192x192" href="/apple-icon.png" />
-        <meta name="apple-mobile-web-app-title" content="DCC CSE 25" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
