@@ -54,7 +54,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-[100dvh] flex-col justify-center items-center py-8 overflow-y-auto bg-background p-4">
+    <div className="flex min-h-dvh flex-col justify-center items-center py-8 overflow-y-auto bg-background p-4">
       <div className="w-full max-w-sm">
         {/* Header */}
         <div className="mb-8 text-center">
